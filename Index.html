@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email Spam Detection using ML and NLP</title>
+<meta name="claude:search" content="Interactive 3D app and eight-slide presentation with a cover slide about email spam detection with machine learning and NLP. Type or paste an email and scan it with a built-in TF-IDF Naive Bayes classifier that shows spam probability and highlights trigger words, while a 3D AI shield turns green and lets the envelope through, or turns red and repels it. Dark sci-fi engineering dashboard look, like a Three.js tech demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#04070d;--glass:rgba(10,18,32,.62);--line:rgba(120,200,255,.22);--tx:#e6f1ff;--mut:#8fa6c4;--cy:#37d4ff;--ok:#10e090;--wa:#ffb020;--bad:#ff2a3d;--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+.g{position:fixed;background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+.hd{top:calc(var(--sa) + 14px);left:14px;padding:12px 16px;max-width:380px}
+.hd h1{font-size:15px;margin:0 0 4px;font-weight:650;letter-spacing:.2px}
+.hd p{margin:0;font-size:11.5px;color:var(--mut)}
+.card{left:14px;bottom:calc(var(--sb) + 14px);width:min(420px,calc(100vw - 28px));padding:16px 18px;transition:opacity .25s}
+.card.o{opacity:0}
+.card{max-height:calc(100vh - 130px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.card li.cv{list-style:none;margin-left:-18px}
+.cv dl{margin:0}.cv dt{font-size:11.5px;color:var(--cy);margin-top:12px}.cv dt:first-child{margin-top:0}
+.cv dd{margin:3px 0 0;font-size:13.5px;color:var(--tx)}.cv dd.pt{font-size:16px;font-weight:650;line-height:1.35}
+.cv ul{margin:2px 0 0;padding-left:18px;font-size:13.5px}.cv li{margin:2px 0}
+.card h2{margin:0 0 8px;font-size:18px;font-weight:650}
+.card h2 span{color:var(--cy);margin-right:8px;font-variant-numeric:tabular-nums}
+.card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#cfe0f5}
+.card li{margin:3px 0}
+.nav{left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);display:flex;gap:8px;align-items:center;padding:8px}
+button{font:inherit;color:var(--tx);background:rgba(55,212,255,.1);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+button:hover{background:rgba(55,212,255,.22)}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.cnt{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:var(--cy)}
+.sim{right:14px;bottom:calc(var(--sb) + 14px);width:340px;max-height:calc(100vh - 100px);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sh{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.sh button{padding:2px 10px}
+.sbd{display:flex;flex-direction:column;gap:8px}
+.sim.min .sbd{display:none}
+textarea{width:100%;resize:vertical;min-height:70px;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
+textarea:focus-visible{outline:2px solid var(--cy)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{font-size:12px;padding:7px 10px}
+#bScan{background:rgba(55,212,255,.28);font-weight:650}
+.rs{--c:var(--cy);font-size:12.5px;display:flex;flex-direction:column;gap:6px}
+.vt{font-size:17px;font-weight:700;color:var(--c);text-shadow:0 0 14px var(--c)}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);transition:width .5s}
+.mu{color:var(--mut)}.mu b{color:var(--tx)}
+.hl{background:rgba(0,0,0,.3);border-radius:8px;padding:8px;line-height:1.5;color:#cfe0f5;max-height:110px;overflow:auto}
+mark{background:rgba(255,42,61,.28);color:#ffb3bb;border-radius:3px;padding:0 3px}
+@media(max-width:860px){
+ .hd{right:14px;max-width:none;padding:9px 12px}.hd p{display:none}.hd h1{font-size:13px;margin:0}
+ .sim{top:calc(var(--sa) + 58px);bottom:auto;left:14px;right:14px;width:auto;max-height:calc(100vh - 330px);padding:10px}
+ .card{bottom:calc(var(--sb) + 68px);padding:12px 14px;max-height:calc(100vh - 240px - var(--sa) - var(--sb))}.card h2{font-size:16px}.card ul{font-size:12.5px}
+ .nav{width:calc(100vw - 28px);justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="g hd"><h1>Email Spam Detection using Machine Learning &amp; NLP</h1><p>Drag to orbit · Scroll to zoom · Double-click to reset camera</p></div>
+<div class="g card" id="card"><h2><span id="n">01</span><b id="ti"></b></h2><ul id="bl"></ul></div>
+<div class="g nav"><button id="pv">Prev</button><div class="cnt" id="ct">01 / 08</div><button id="nx">Next</button><button id="fs">Fullscreen</button></div>
+<div class="g sim" id="sim"><div class="sh"><b>AI Spam Scanner</b><button id="tg" aria-label="Show or hide scanner">–</button></div>
+<div class="sbd"><textarea id="tx" placeholder="Type or paste an email here..."></textarea>
+<div class="row"><button id="bScan">Scan Email</button><button id="bHam">Sample Ham</button><button id="bSpam">Sample Spam</button></div>
+<div class="rs" id="rs"><div class="mu">Awaiting scan. The result also drives the 3D shield.</div></div></div></div>
+
+<script>
+(function(){
+ const A=["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js","https://unpkg.com/three@0.128.0/build/three.min.js"];
+ const B=["https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js","https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"];
+ function load(list,ok,bad){let i=0;(function next(){if(i>=list.length)return bad();const s=document.createElement("script");s.src=list[i++];s.onload=ok;s.onerror=next;document.head.appendChild(s)})()}
+ function bad(){document.body.insertAdjacentHTML("beforeend",'<div class="g" style="top:50%;left:50%;transform:translate(-50%,-50%);padding:18px;text-align:center;max-width:320px">The 3D engine could not load. Connect to the internet, open this file in Chrome, Edge or Safari, then reload.</div>')}
+ function run(){const s=document.createElement("script");s.textContent=document.getElementById("app").textContent;document.body.appendChild(s)}
+ window.addEventListener("DOMContentLoaded",()=>load(A,()=>load(B,run,bad),bad));
+})();
+</script>
+<script type="text/plain" id="app">
+const T=THREE;
+const S=[
+{t:"Title Slide",h:`<dl><dt>Project Title</dt><dd class="pt">Email Spam Detection using Machine Learning and NLP</dd><dt>Course</dt><dd>Artificial Intelligence</dd><dt>Supervised by</dt><dd><ul><li>Dr. Hatem Khater</li><li>Eng. Mazen &amp; Eng. Hadeel Mohamed</li></ul></dd><dt>Prepared by (Team Members)</dt><dd><ul><li>Omnia Ahmed Mohamed Mohamed</li><li>Mariam Ashraf Faheed</li><li>Mariam Ibrahim El-Refai</li><li>Mariam El-Saeed</li><li>Mariam Ghoneim</li><li>Rovan Mohamed</li><li>Menna-Allah Mahmoud Khaled</li></ul></dd></dl>`,cam:[0,4,19],tg:[0,2,0],st:"ham"},
+{t:"Project Overview",b:["Email Spam Detection using Machine Learning & NLP","Goal: automatically label each email as spam or ham","Pipeline: preprocess → TF-IDF → Naive Bayes"],cam:[0,4,19],tg:[0,2,0],st:"ham"},
+{t:"Problem Statement",b:["Huge volume of phishing, fraud and unwanted spam emails","Threatens users: stolen credentials, malware, lost time","Manual and rule-based filters cannot keep up"],cam:[-10,5,11],tg:[-4,2,0],st:"spam"},
+{t:"Dataset & Text Preprocessing",b:["Clean text: lowercase, strip symbols and links","Remove stop-words and tokenize into words","Split data: 80% Train / 20% Test"],cam:[11,5,9],tg:[6,2,-3],st:"ham"},
+{t:"Feature Extraction (TF-IDF Vectorization)",b:["Convert text messages into numerical feature vectors","Weight = how often a word appears × how rare it is","Rare, telling words such as “free” or “win” score high"],cam:[11,5,9],tg:[6,2,-3],st:"ham"},
+{t:"Machine Learning Algorithm (Naive Bayes)",b:["Multinomial Naive Bayes on the TF-IDF vectors","Calculates P(spam | words) and P(ham | words)","Picks the class with the higher probability"],cam:[11,4,9],tg:[6,2,-3],st:"sus"},
+{t:"Live Interactive AI Filter",b:["New email → clean text → TF-IDF vector → trained model","Ham passes the shield, spam is blocked and repelled","Try it: type an email in the scanner and press Scan Email"],cam:[-7,4,17],tg:[-2,2,0],st:"demo"},
+{t:"Results & Conclusion",b:["High accuracy: about 97% on the test set","Fast, real-time classification of new emails","Future work: SVM, deep learning, larger datasets"],cam:[8,4,12],tg:[5,3,-2],st:"ham"}];
+const COL={idle:0x37d4ff,ham:0x10e090,sus:0xffb020,spam:0xff2a3d};
+// ---- Naive Bayes + TF-IDF, trained in the browser on a small built-in dataset ----
+const SPAM=["Congratulations! You win a FREE prize. Click here now to claim your $1000 gift card","URGENT: your account has been suspended. Verify your password immediately by clicking this link","Win cash now!!! Limited offer, click to claim your free iPhone prize today","You have been selected for an exclusive reward. Claim your free bonus before it expires","Your bank account is locked. Confirm your login details urgently to avoid closure","Cheap meds online, no prescription needed, buy now with huge discount","Earn $5000 per week working from home. No experience needed, sign up free","Final notice: you are a winner! Call now to receive your cash prize","Act now! Free trial, guaranteed lowest price, order today and save 90%","Dear customer, we detected suspicious activity. Click the link to update your account information","Lottery winner! Send your bank details to claim the million dollar prize","Hot singles in your area want to meet you. Click here free","Increase your followers fast, buy cheap likes, special promotion limited time","Your package could not be delivered. Pay the small fee now by clicking this link","Get a free loan approved instantly, no credit check, apply now","Urgent business proposal: transfer funds and receive a large commission, reply immediately","Exclusive deal! Win a free vacation, click now, offer expires today","Verify your PayPal account now or it will be closed. Click here urgent","Make money fast with this amazing investment, guaranteed profit, free signup","Claim your reward points now, free gift waiting, click the prize link"];
+const HAM=["Hi John, can we move tomorrow's project meeting to 3 pm?","Please find attached the lecture notes for this week's machine learning class","Thanks for your help with the assignment, I will submit it before the deadline","Reminder: the team standup is at 10 am in the conference room","Are you free for lunch on Friday? Let me know what time works","The report draft is ready, please review it and send me your comments","Happy birthday! Hope you have a wonderful day with your family","I will be late to the seminar, please save me a seat","Dr. Ahmed posted the exam schedule on the university portal","Can you send me the dataset and the code from our last experiment?","Dinner at my place on Saturday, bring your laptop if you want to study afterwards","The invoice for last month has been paid, thank you for your patience","Our supervisor approved the thesis proposal, we can start writing next week","Don't forget to bring the documents to tomorrow's interview","Let's discuss the presentation slides after class today","Thank you for the feedback, I updated the project and pushed the code to the repository","The library will close early on Thursday, plan your study time accordingly","Could you please confirm your attendance for the workshop next Monday?","Great job on the presentation, the professor liked the results","Mom called, she asked if you can pick up groceries on the way home","Attached is the account statement for our student club budget"];
+const STOP=new Set("a an the is are was were to of and in on for at it its you your i me my we our be this that with as by or from will can have has had not do".split(" "));
+const tok=t=>(t.toLowerCase().match(/[a-z0-9$]+/g)||[]).filter(w=>!STOP.has(w));
+const NB=(()=>{
+ const docs=[...SPAM.map(t=>[1,t]),...HAM.map(t=>[0,t])],df={},V=new Set(),N=docs.length;
+ const tf=ts=>{const c={};ts.forEach(w=>c[w]=(c[w]||0)+1);return c};
+ const tk=docs.map(([y,t])=>[y,tf(tok(t))]);
+ tk.forEach(([y,c])=>Object.keys(c).forEach(w=>{df[w]=(df[w]||0)+1;V.add(w)}));
+ const idf={};V.forEach(w=>idf[w]=Math.log((1+N)/(1+df[w]))+1);
+ const vec=c=>{const x={};let s=0;for(const w in c){if(!idf[w])continue;x[w]=(1+Math.log(c[w]))*idf[w];s+=x[w]*x[w]}s=Math.sqrt(s)||1;for(const w in x)x[w]/=s;return x};
+ const cw=[{},{}],tot=[0,0],cnt=[0,0];
+ tk.forEach(([y,c])=>{cnt[y]++;const x=vec(c);for(const w in x){cw[y][w]=(cw[y][w]||0)+x[w];tot[y]+=x[w]}});
+ const a=.1,lp=[{},{}],r={};
+ V.forEach(w=>{for(const y of [0,1])lp[y][w]=Math.log(((cw[y][w]||0)+a)/(tot[y]+a*V.size));r[w]=lp[1][w]-lp[0][w]});
+ return{vec,tf,lp,r,pr:cnt.map(k=>Math.log(k/N))};
+})();
+function classify(t){const x=NB.vec(NB.tf(tok(t))),ws=Object.keys(x);
+ if(!ws.length)return{p:.5,known:0,hits:[]};
+ let s=NB.pr[1],h=NB.pr[0];ws.forEach(w=>{s+=x[w]*NB.lp[1][w];h+=x[w]*NB.lp[0][w]});
+ return{p:1/(1+Math.exp(h-s)),known:ws.length,hits:ws.filter(w=>NB.r[w]>1).sort((a,b)=>NB.r[b]-NB.r[a]).slice(0,6)}}
+let state="idle",idx=0;
+
+const R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.setClearColor(0x04070d);
+document.body.prepend(R.domElement);
+const sc=new T.Scene();sc.fog=new T.FogExp2(0x04070d,.018);
+const cam=new T.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+cam.position.set(...S[0].cam);
+const ctl=new T.OrbitControls(cam,R.domElement);
+ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.maxDistance=45;ctl.minDistance=4;ctl.maxPolarAngle=Math.PI*.52;
+ctl.target.set(...S[0].tg);
+
+// floor + stars
+const grid=new T.GridHelper(80,80,0x1fa8d6,0x10304a);grid.material.transparent=true;grid.material.opacity=.45;sc.add(grid);
+{const p=[];for(let i=0;i<500;i++)p.push((Math.random()-.5)*160,Math.random()*60+4,(Math.random()-.5)*160);
+const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));
+sc.add(new T.Points(g,new T.PointsMaterial({color:0x7fb8ff,size:.2,transparent:true,opacity:.6})));}
+sc.add(new T.AmbientLight(0x6f8fb8,.5));
+const pl=new T.PointLight(COL.ham,2.2,40);pl.position.set(0,2,0);sc.add(pl);
+
+// core
+const core=new T.Group();core.position.set(0,2,0);sc.add(core);
+const cMat=new T.MeshStandardMaterial({color:0x103020,emissive:COL.ham,emissiveIntensity:1.2,roughness:.3,metalness:.5});
+core.add(new T.Mesh(new T.SphereGeometry(.8,32,32),cMat));
+const w1=new T.Mesh(new T.IcosahedronGeometry(1.5,1),new T.MeshBasicMaterial({color:COL.ham,wireframe:true,transparent:true,opacity:.6}));core.add(w1);
+const w2=new T.Mesh(new T.OctahedronGeometry(1.15,0),new T.MeshBasicMaterial({color:COL.ham,wireframe:true,transparent:true,opacity:.45}));core.add(w2);
+const nodes=[];{const g=new T.BufferGeometry(),p=[];for(let i=0;i<40;i++){const v=new T.Vector3().randomDirection?0:0;const a=Math.acos(2*Math.random()-1),b=Math.random()*6.28;p.push(2*Math.sin(a)*Math.cos(b),2*Math.cos(a),2*Math.sin(a)*Math.sin(b));}
+g.setAttribute("position",new T.Float32BufferAttribute(p,3));const m=new T.PointsMaterial({color:COL.ham,size:.14});const pts=new T.Points(g,m);core.add(pts);nodes.push(pts,m);}
+const orb=new T.Mesh(new T.TorusGeometry(2.3,.025,8,96),new T.MeshBasicMaterial({color:COL.ham}));orb.rotation.x=1.2;core.add(orb);
+// shield
+const SX=-4,shield=new T.Group();shield.position.set(SX,2,0);shield.rotation.y=Math.PI/2;sc.add(shield);
+const shRing=new T.Mesh(new T.TorusGeometry(3.4,.07,12,96),new T.MeshBasicMaterial({color:COL.ham}));shield.add(shRing);
+const shDisc=new T.Mesh(new T.CircleGeometry(3.4,48),new T.MeshBasicMaterial({color:COL.ham,transparent:true,opacity:.08,side:T.DoubleSide,depthWrite:false}));shield.add(shDisc);
+const shIn=new T.Mesh(new T.TorusGeometry(2.6,.02,8,96),new T.MeshBasicMaterial({color:COL.ham,transparent:true,opacity:.5}));shield.add(shIn);
+let flash=0;
+
+// envelopes
+const eg=new T.BoxGeometry(.9,.6,.1),edg=new T.EdgesGeometry(eg);
+const flapG=new T.BufferGeometry().setFromPoints([new T.Vector3(-.45,.3,.06),new T.Vector3(0,-.02,.06),new T.Vector3(.45,.3,.06)]);
+const P=[];
+for(let i=0;i<16;i++){
+ const g=new T.Group(),m=new T.MeshStandardMaterial({color:0x0b1a2a,emissive:COL.ham,emissiveIntensity:.7,roughness:.4});
+ const lm=new T.LineBasicMaterial({color:0xffffff});
+ g.add(new T.Mesh(eg,m),new T.LineSegments(edg,lm),new T.Line(flapG,lm));
+ const p={g,m,lm,x:-18+Math.random()*30,y:2+(Math.random()-.5)*3,z:(Math.random()-.5)*5,ph:Math.random()*6,dead:0};
+ sc.add(g);P.push(p);
+}
+function respawn(p){p.x=-18-Math.random()*3;p.y=2+(Math.random()-.5)*3;p.z=(Math.random()-.5)*5;p.dead=0;p.g.scale.setScalar(1)}
+
+// labels + props
+function label(txt,col,w){const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");
+ x.font="600 46px Segoe UI,Arial,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle=col;x.shadowColor=col;x.shadowBlur=14;x.fillText(txt,256,64);
+ const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(w,w/4,1);return s}
+const bm=(c)=>new T.MeshStandardMaterial({color:0x0b1a2a,emissive:c,emissiveIntensity:.9,roughness:.4});
+const props=[];function prop(i){const g=new T.Group();g.position.set(6,0,-3);g.userData.i=i;g.scale.setScalar(.001);g.visible=false;sc.add(g);props.push(g);return g}
+// dataset
+const pd=prop(3);for(let i=0;i<10;i++){const m=new T.Mesh(new T.BoxGeometry(.7,.7,.7),bm(i<8?0x37d4ff:0xff9a2a));m.position.set((i%5)*.95-1.9,Math.floor(i/5)*.95+1.2,0);pd.add(m)}
+{const l=label("80% TRAIN  /  20% TEST","#8fe6ff",5);l.position.set(0,3.6,0);pd.add(l)}
+// tfidf
+const pt=prop(4),bars=[],bh=[.5,1.8,.9,2.4,.6,1.5,2.1,.7,1.2,2.3];
+bh.forEach((h,i)=>{const m=new T.Mesh(new T.BoxGeometry(.42,1,.42),bm(h>1.6?0xff5fd2:0x37d4ff));m.position.x=i*.6-2.7;pt.add(m);bars.push(m)});
+{const l=label("TF-IDF feature vector","#8fe6ff",5);l.position.set(0,3.8,0);pt.add(l)}
+// bayes
+const pb=prop(5),sb=new T.Mesh(new T.BoxGeometry(1,1,1),bm(COL.spam)),hb=new T.Mesh(new T.BoxGeometry(1,1,1),bm(COL.ham));
+sb.position.x=-1.2;hb.position.x=1.2;pb.add(sb,hb);
+{const a=label("P(spam)","#ff7a88",2.6),b=label("P(ham)","#6dffc0",2.6);a.position.set(-1.2,-.5,0);b.position.set(1.2,-.5,0);pb.add(a,b)}
+// workflow
+const pw=prop(6);pw.position.set(0,0,0);
+[["EMAIL IN",-11],["TF-IDF + NAIVE BAYES",-2],["INBOX",9]].forEach(([t,x])=>{const l=label(t,"#8fe6ff",4.6);l.position.set(x,-.6,0);pw.add(l)});
+{const l=label("BLOCKED",  "#ff7a88",3);l.position.set(-4,5.9,0);pw.add(l)}
+// results
+const pr=prop(7);pr.position.set(5,3,-2);
+pr.add(new T.Mesh(new T.TorusGeometry(1.8,.1,12,80),new T.MeshBasicMaterial({color:0x1a3350})));
+const arc=new T.Mesh(new T.TorusGeometry(1.8,.18,16,100,Math.PI*2*.97),bm(COL.ham));arc.rotation.z=Math.PI/2;arc.scale.x=-1;pr.add(arc);
+{const l=label("97%","#6dffc0",3.2);pr.add(l);const l2=label("accuracy","#8fe6ff",2.4);l2.position.y=-.8;pr.add(l2)}
+
+// state
+const cur=new T.Color(COL.idle);let rot=.4;
+function setState(k){state=k}
+// scanned-email envelope + warning particles
+const hero=new T.Group(),hm=new T.MeshStandardMaterial({color:0x0b1a2a,emissive:COL.ham,emissiveIntensity:1.4,roughness:.3}),hlm=new T.LineBasicMaterial({color:0xffffff});
+hero.add(new T.Mesh(eg,hm),new T.LineSegments(edg,hlm),new T.Line(flapG,hlm));hero.visible=false;sc.add(hero);
+const H={on:false,k:"ham",x:-18,mode:"fly",t:0};
+function launch(k){H.on=true;H.k=k;H.x=-18;H.mode="fly";H.t=0;hm.emissive.setHex(COL[k]);hero.visible=true;hero.scale.setScalar(1.8)}
+const BN=60,bg=new T.BufferGeometry(),bp=new Float32Array(BN*3),bv=new Float32Array(BN*3);
+bg.setAttribute("position",new T.BufferAttribute(bp,3));
+const bpm=new T.PointsMaterial({color:0xff2a3d,size:.28,transparent:true,opacity:0,depthWrite:false});
+const burst=new T.Points(bg,bpm);burst.frustumCulled=false;sc.add(burst);let bt=0;
+function boom(x,y,z){for(let i=0;i<BN;i++){bp.set([x,y,z],i*3);const d=new T.Vector3(-Math.random()*1.2,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(2+Math.random()*4);bv.set([d.x,d.y,d.z],i*3)}bt=1.2}
+// scanner UI
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function render(r,k,t){
+ const hl=t.split(/([A-Za-z0-9$]+)/).map((w,i)=>i%2&&NB.r[w.toLowerCase()]>1?"<mark>"+esc(w)+"</mark>":esc(w)).join("");
+ const L={ham:"SAFE HAM",sus:"SUSPICIOUS",spam:"SPAM DETECTED"},pc=(r.p*100).toFixed(1);
+ rs.style.setProperty("--c","#"+new T.Color(COL[k]).getHexString());
+ rs.innerHTML='<div class="vt">'+L[k]+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="mu">Spam probability <b>'+pc+'%</b> · Ham <b>'+(100-r.p*100).toFixed(1)+'%</b></div><div class="hl">'+hl+'</div><div class="mu">'+(r.known?(r.hits.length?'Trigger words: '+r.hits.map(w=>"<mark>"+w+"</mark>").join(" "):'No spam trigger words found'):'No known words, so the result is uncertain')+'</div>'}
+function doScan(){const t=tx.value.trim();
+ if(!t){rs.innerHTML='<div class="mu">Type or paste an email first, or use a sample.</div>';return}
+ const r=classify(t),k=r.p>=.7?"spam":r.p>=.4?"sus":"ham";
+ sim.classList.remove("min");setState(k);launch(k);render(r,k,t)}
+bScan.onclick=doScan;
+bHam.onclick=()=>{tx.value="Hi Sara, the project meeting is moved to 3 pm tomorrow. Please bring the report draft and the dataset.";doScan()};
+bSpam.onclick=()=>{tx.value="URGENT! You are a winner. Click here now to claim your FREE prize and verify your account.";doScan()};
+tx.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))doScan()});
+tg.onclick=()=>sim.classList.toggle("min");
+
+// slides
+const card=document.getElementById("card");
+function show(i,fly=true){
+ idx=(i+S.length)%S.length;const s=S[idx];sim.classList.toggle("min",innerWidth<860&&idx!==6);
+ card.classList.add("o");
+ setTimeout(()=>{n.textContent=String(idx+1).padStart(2,"0");ti.textContent=s.t;bl.innerHTML=s.h?'<li class="cv">'+s.h+'</li>':s.b.map(x=>"<li>"+x+"</li>").join("");card.scrollTop=0;card.classList.remove("o")},200);
+ ct.textContent=String(idx+1).padStart(2,"0")+" / "+String(S.length).padStart(2,"0");
+
+ if(fly)fly_();}
+let tw=null;
+function fly_(){const s=S[idx];tw={t:0,fp:cam.position.clone(),ft:ctl.target.clone(),tp:new T.Vector3(...s.cam),tt:new T.Vector3(...s.tg)}}
+ctl.addEventListener("start",()=>{tw=null});
+R.domElement.addEventListener("dblclick",fly_);
+pv.onclick=()=>show(idx-1);nx.onclick=()=>show(idx+1);
+fs.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowRight")show(idx+1);else if(e.key==="ArrowLeft")show(idx-1);else if(e.key==="f"||e.key==="F")fs.onclick()});
+addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+show(0,false);
+
+// loop
+const clk=new T.Clock();
+function loop(){
+ requestAnimationFrame(loop);
+ const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
+ if(tw){tw.t+=dt/1.6;const k=Math.min(1,tw.t),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  cam.position.lerpVectors(tw.fp,tw.tp,e);ctl.target.lerpVectors(tw.ft,tw.tt,e);if(k>=1)tw=null}
+ ctl.update();
+ // demo cycle
+ if(H.on){H.t+=dt;
+  if(H.mode==="fly"){const v=H.k==="sus"&&H.x>SX-2&&H.x<SX+3?2.2:7;H.x+=v*dt;
+   if(H.k==="spam"&&H.x>SX-.6){H.mode="rep";H.t=0;flash=1;boom(H.x,2,2.2)}else if(H.x>16)H.on=false}
+  else{H.x-=5*dt;hero.scale.setScalar(Math.max(.001,1.8*(1-H.t)));if(H.t>1)H.on=false}
+  hero.position.set(H.x,2+Math.sin(t*3)*.15,2.2);hero.rotation.set(.3*Math.sin(t*2),t*.9,Math.sin(t*1.5)*.2);
+  hm.emissiveIntensity=H.k==="sus"?1+.8*Math.sin(t*10):1.4;
+  if(!H.on)hero.visible=false}
+ if(bt>0){bt-=dt;for(let i=0;i<BN*3;i++)bp[i]+=bv[i]*dt;bg.attributes.position.needsUpdate=true;bpm.opacity=Math.max(0,bt/1.2)}
+ // colors
+ cur.lerp(new T.Color(COL[state]),Math.min(1,dt*5));
+ cMat.emissive.copy(cur);w1.material.color.copy(cur);w2.material.color.copy(cur);nodes[1].color.copy(cur);orb.material.color.copy(cur);
+ shRing.material.color.copy(cur);shDisc.material.color.copy(cur);shIn.material.color.copy(cur);pl.color.copy(cur);
+ // core motion
+ const tr={idle:.4,ham:.4,sus:1.3,spam:2.4}[state];rot+=(tr-rot)*Math.min(1,dt*3);
+ core.rotation.y+=rot*dt;w1.rotation.x+=rot*dt*.6;w2.rotation.z-=rot*dt;orb.rotation.z+=rot*dt*1.5;
+ let sc_=1;core.position.set(0,2,0);
+ if(state==="sus"){sc_=1+.08*Math.sin(t*7);}
+ if(state==="spam"){core.position.x+=(Math.random()-.5)*.14;core.position.y+=(Math.random()-.5)*.14;core.position.z+=(Math.random()-.5)*.14}
+ core.scale.setScalar(sc_);
+ cMat.emissiveIntensity=state==="sus"?1.2+.9*Math.sin(t*7):state==="spam"?1.6+Math.random()*.5:1.1;
+ flash=Math.max(0,flash-dt*3);
+ const sp=state==="sus"?.12+.1*Math.sin(t*7):.08;
+ shDisc.material.opacity=sp+flash*.4;shRing.scale.setScalar(1+flash*.04);
+ shield.position.x=SX+(state==="spam"?(Math.random()-.5)*.05:0);
+ // envelopes
+ for(const p of P){
+  const c=COL[state];p.m.emissive.setHex(c);p.lm.color.setHex(c);
+  if(p.dead>0){p.dead-=dt;p.g.scale.setScalar(Math.max(.001,p.dead/.5));p.x-=dt*3;p.g.position.set(p.x,p.y,p.z);if(p.dead<=0)respawn(p);continue}
+  let v=3.2;
+  if(state==="sus"&&p.x>SX-2&&p.x<SX+3)v=1.1;
+  p.x+=v*dt;
+  if(state==="spam"&&p.x>SX-.5){p.dead=.5;flash=1;continue}
+  if(p.x>14){respawn(p)}
+  p.m.emissiveIntensity=state==="sus"?.5+.5*Math.sin(t*10+p.ph):.8;
+  p.g.position.set(p.x,p.y+Math.sin(t*2+p.ph)*.18,p.z);
+  p.g.rotation.set(Math.sin(t+p.ph)*.25,t*.6+p.ph,Math.sin(t*1.3+p.ph)*.2);
+ }
+ // props
+ const sh=Math.abs(sb.scale.y);
+ const tgt={idle:[.8,.8],ham:[.15,2.6],sus:[1.4,1.3],spam:[2.6,.15]}[state];
+ sb.scale.set(.9,sb.scale.y+(tgt[0]-sb.scale.y)*Math.min(1,dt*4),.9);hb.scale.set(.9,hb.scale.y+(tgt[1]-hb.scale.y)*Math.min(1,dt*4),.9);
+ sb.position.y=sb.scale.y/2;hb.position.y=hb.scale.y/2;
+ bars.forEach((b,i)=>{const h=bh[i]*(.85+.15*Math.sin(t*2+i));b.scale.y=h;b.position.y=h/2});
+ for(const g of props){const on=g.userData.i===idx,s=g.scale.x,n=s+((on?1:.001)-s)*Math.min(1,dt*4);g.scale.setScalar(n);g.visible=n>.02}
+ R.render(sc,cam);
+}
+loop();
+</script>
+</body>
+</html>
